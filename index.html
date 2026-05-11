@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G A L A X Y M A R K E T</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root{--bg-primary:#0a0a12;--bg-secondary:rgba(10,10,18,0.75);--bg-card:rgba(18,18,32,0.85);--bg-card-hover:rgba(30,30,55,0.9);--accent-1:#7c3aed;--accent-2:#2563eb;--accent-3:#06b6d4;--accent-gradient:linear-gradient(135deg,#7c3aed 0%,#2563eb 50%,#06b6d4 100%);--accent-gradient-2:linear-gradient(135deg,#7c3aed,#2563eb);--text-primary:#f0f0f5;--text-secondary:#c0c0d0;--text-muted:#8a8aa0;--border:rgba(124,58,237,0.2);--border-hover:rgba(124,58,237,0.5);--glow-purple:rgba(124,58,237,0.3);--glow-blue:rgba(37,99,235,0.3);--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--radius:12px;--radius-lg:20px}
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',sans-serif;color:var(--text-primary);min-height:100vh;overflow-x:hidden;line-height:1.6;background:#0a0a12;background-image:url('https://files.catbox.moe/pgtrj2.jpg');background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat}
+        body::before{content:'';position:fixed;inset:0;z-index:0;background:rgba(5,5,15,0.65);pointer-events:none}
+        .bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(124,58,237,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,0.03) 1px,transparent 1px);background-size:60px 60px}
+        .bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+        .bg-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.25;animation:orbFloat 25s ease-in-out infinite}
+        .bg-orb:nth-child(1){width:300px;height:300px;top:-50px;left:-50px;background:radial-gradient(circle,var(--glow-purple),transparent 70%)}
+        .bg-orb:nth-child(2){width:250px;height:250px;bottom:10%;right:-30px;background:radial-gradient(circle,var(--glow-blue),transparent 70%);animation-delay:-8s}
+        @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-30px) scale(1.08)}66%{transform:translate(-15px,15px) scale(.95)}}
+        ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--accent-1);border-radius:3px}
+        
+        /* AUTH SYSTEM */
+        .auth-overlay{position:fixed;inset:0;z-index:9999;background:rgba(5,5,15,0.95);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(12px)}
+        .auth-box{width:100%;max-width:380px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:30px 24px;backdrop-filter:blur(20px);text-align:center;animation:modalPop .4s cubic-bezier(.16,1,.3,1)}
+        .auth-box h2{font-family:'Orbitron';font-size:18px;background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+        .auth-box p{font-size:12px;color:var(--text-muted);margin-bottom:24px}
+        .auth-tabs{display:flex;gap:4px;margin-bottom:20px;background:rgba(0,0,0,.3);border-radius:8px;padding:4px}
+        .auth-tab{flex:1;padding:8px;border-radius:6px;border:none;background:transparent;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:.3s}
+        .auth-tab.active{background:var(--accent-gradient-2);color:#fff}
+        .auth-form{display:none;flex-direction:column;gap:12px}
+        .auth-form.active{display:flex}
+        .auth-input{width:100%;padding:12px 16px;border-radius:8px;background:rgba(0,0,0,.3);border:1.5px solid var(--border);color:var(--text-primary);font-size:13px;outline:none;transition:.3s}
+        .auth-input:focus{border-color:var(--accent-1);box-shadow:0 0 10px var(--glow-purple)}
+        .auth-btn{padding:12px;border-radius:8px;border:none;background:var(--accent-gradient-2);color:#fff;font-weight:600;font-size:13px;cursor:pointer;transition:.3s;box-shadow:0 4px 15px var(--glow-purple)}
+        .auth-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--glow-purple)}
+        .auth-error{font-size:11px;color:var(--danger);display:none;margin-top:-4px}
+        .role-badge-auth{display:inline-block;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;margin-top:4px}
+        .role-dev{background:var(--danger);color:#fff}
+        .role-ress{background:var(--success);color:#fff}
+        .role-topup{background:var(--accent-3);color:#000}
+
+        /* POST PURCHASE MODAL */
+        .post-purchase-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px}
+        .post-purchase-overlay.show{display:flex;animation:fadeIn .3s ease}
+        .post-purchase-box{width:100%;max-width:340px;background:var(--bg-card);border:1px solid var(--border-hover);border-radius:var(--radius-lg);padding:30px 24px;text-align:center;animation:modalPop .35s cubic-bezier(.16,1,.3,1)}
+        .pp-icon{width:50px;height:50px;border-radius:50%;background:rgba(16,185,129,.15);color:var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px}
+        .pp-title{font-family:'Orbitron';font-size:16px;font-weight:700;color:var(--success);margin-bottom:4px}
+        .pp-desc{font-size:11px;color:var(--text-muted);margin-bottom:20px}
+        .pp-contact-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,.2);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;transition:.3s;text-decoration:none;margin-bottom:10px}
+        .pp-contact-btn:hover{border-color:var(--accent-1);background:rgba(124,58,237,.1)}
+        .pp-contact-btn i{font-size:18px}
+
+        /* MAIN APP */
+        .app-container{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+        .app-header{position:sticky;top:0;z-index:100;background:rgba(8,8,16,.8);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:14px 20px}
+        .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+        .brand{display:flex;align-items:center;gap:10px}
+        .brand-icon{width:36px;height:36px;border-radius:10px;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:900;box-shadow:0 0 20px var(--glow-purple)}
+        .brand-name{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px}
+        .header-actions{display:flex;gap:8px}
+        .header-btn{width:36px;height:36px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;backdrop-filter:blur(8px);position:relative}
+        .header-btn:hover{border-color:var(--border-hover);color:var(--accent-3)}
+        .notif-badge{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--danger);font-size:8px;font-weight:800;color:#fff;display:none;align-items:center;justify-content:center;border:2px solid rgba(8,8,16,.8)}
+        .notif-badge.show{display:flex}
+        .balance-bar{display:flex;align-items:center;justify-content:space-between;background:rgba(124,58,237,.08);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;backdrop-filter:blur(8px)}
+        .balance-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+        .balance-amount{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .balance-topup-btn{padding:6px 16px;border-radius:8px;border:none;background:var(--accent-gradient-2);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s;box-shadow:0 2px 12px var(--glow-purple)}
+        .balance-topup-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px var(--glow-purple)}
+        .nav-tabs{display:flex;gap:4px;padding:12px 20px;background:rgba(8,8,16,.7);backdrop-filter:blur(16px);position:sticky;top:102px;z-index:99;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+        .nav-tabs::-webkit-scrollbar{display:none}
+        .nav-tab{flex-shrink:0;padding:8px 16px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--text-muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .3s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+        .nav-tab:hover{color:var(--text-secondary);background:var(--bg-card)}
+        .nav-tab.active{background:var(--bg-card);border-color:var(--border-hover);color:var(--accent-3)}
+        .nav-tab i{font-size:13px}
+        .section{display:none;padding:16px 20px;animation:fadeUp .4s ease}.section.active{display:block}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes modalPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+        .section-title{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:16px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+        .section-title::before{content:'';width:3px;height:16px;border-radius:2px;background:var(--accent-gradient)}
+        .products-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .product-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:all .4s cubic-bezier(.16,1,.3,1);cursor:pointer;position:relative;backdrop-filter:blur(10px)}
+        .product-card:hover{transform:translateY(-4px);border-color:var(--border-hover);box-shadow:0 8px 32px rgba(124,58,237,.2)}
+        .product-img{width:100%;height:120px;object-fit:cover;border-bottom:1px solid var(--border)}
+        .product-badge{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--success);color:#fff}
+        .product-badge.unavailable{background:var(--danger)}
+        .product-info{padding:12px}
+        .product-name{font-size:13px;font-weight:600;margin-bottom:2px;line-height:1.3}
+        .product-desc{font-size:10px;color:var(--text-muted);margin-bottom:6px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .product-price-from{font-size:10px;color:var(--accent-3);font-weight:600}
+        .product-price-from span{font-family:'Orbitron';font-size:13px;font-weight:900}
+        .topup-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+        .topup-amount{padding:14px 8px;border-radius:var(--radius);background:var(--bg-card);border:1.5px solid var(--border);text-align:center;cursor:pointer;transition:all .3s;backdrop-filter:blur(8px)}
+        .topup-amount:hover{border-color:var(--border-hover);background:var(--bg-card-hover)}
+        .topup-amount.selected{border-color:var(--accent-1);background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(37,99,235,.1));box-shadow:0 0 20px rgba(124,58,237,.15)}
+        .topup-amount-value{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--text-primary)}
+        .topup-amount-label{font-size:9px;color:var(--text-muted);margin-top:2px}
+        .custom-topup{display:flex;gap:10px;margin-bottom:20px}
+        .custom-topup input{flex:1;padding:12px 16px;border-radius:var(--radius);background:var(--bg-card);border:1.5px solid var(--border);color:var(--text-primary);font-size:14px;font-family:'Orbitron';outline:none;transition:all .3s;backdrop-filter:blur(8px)}
+        .custom-topup input:focus{border-color:var(--accent-1);box-shadow:0 0 15px rgba(124,58,237,.1)}
+        .custom-topup input::placeholder{color:var(--text-muted);font-family:'Inter';font-size:12px}
+        .payment-methods{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+        .pay-method{padding:8px 14px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border);font-size:11px;color:var(--text-secondary);cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px)}
+        .pay-method:hover{border-color:var(--border-hover)}
+        .pay-method.selected{border-color:var(--accent-1);color:var(--accent-3);background:rgba(124,58,237,.1)}
+        .qr-section{display:none;text-align:center;padding:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;backdrop-filter:blur(12px)}
+        .qr-section.show{display:block;animation:fadeUp .4s ease}
+        .qr-title{font-size:13px;font-weight:600;margin-bottom:4px}
+        .qr-subtitle{font-size:11px;color:var(--text-muted);margin-bottom:16px}
+        .qr-amount{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:16px}
+        .qr-image-wrap{display:inline-block;padding:12px;background:#fff;border-radius:14px;box-shadow:0 0 40px rgba(124,58,237,.25);margin-bottom:8px;position:relative;cursor:pointer;transition:transform .3s,box-shadow .3s}
+        .qr-image-wrap:hover{transform:scale(1.03);box-shadow:0 0 50px rgba(124,58,237,.4)}
+        .qr-image-wrap img{display:block;width:220px;height:220px;object-fit:contain;border-radius:8px;pointer-events:none}
+        .qr-timer{font-size:11px;color:var(--warning);margin-bottom:12px}.qr-timer i{margin-right:4px}
+        .upload-area{display:none;padding:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;backdrop-filter:blur(12px)}
+        .upload-area.show{display:block;animation:fadeUp .4s ease}
+        .upload-dropzone{border:2px dashed var(--border-hover);border-radius:var(--radius);padding:30px 20px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+        .upload-dropzone:hover{background:rgba(124,58,237,.05);border-color:var(--accent-1)}
+        .upload-dropzone i{font-size:32px;color:var(--accent-1);margin-bottom:10px}
+        .upload-dropzone p{font-size:12px;color:var(--text-secondary)}.upload-dropzone p strong{color:var(--accent-3)}
+        .upload-dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+        .upload-preview{display:none;margin-top:12px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+        .upload-preview img{width:100%;max-height:200px;object-fit:cover}.upload-preview.show{display:block}
+        .verify-progress{display:none;padding:16px;text-align:center;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;backdrop-filter:blur(12px)}
+        .verify-progress.show{display:block;animation:fadeUp .4s ease}
+        .verify-progress .verify-icon{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.2));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px;color:var(--accent-3);animation:pulse 1.5s ease-in-out infinite}
+        .verify-progress p{font-size:12px;color:var(--text-secondary)}
+        .verify-progress .verify-steps{margin-top:12px;text-align:left;font-size:11px;color:var(--text-muted)}
+        .verify-progress .verify-steps div{padding:4px 0;display:flex;align-items:center;gap:6px}
+        .verify-progress .verify-steps div i{font-size:10px;color:var(--text-muted)}
+        .verify-progress .verify-steps div.active i{color:var(--accent-3)}
+        .verify-progress .verify-steps div.done i{color:var(--success)}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:var(--radius);border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);font-family:'Inter',sans-serif}
+        .btn-primary{background:var(--accent-gradient-2);color:#fff;box-shadow:0 4px 16px var(--glow-purple);width:100%}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px var(--glow-purple)}.btn-primary:active{transform:translateY(0)}
+        .btn-secondary{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);width:100%;backdrop-filter:blur(8px)}
+        .btn-secondary:hover{border-color:var(--border-hover);background:var(--bg-card-hover)}
+        .btn-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--danger);width:100%}
+        .btn-success{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:var(--success);width:100%}
+        .btn-sm{padding:8px 16px;font-size:11px}
+        .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+        .btn-xs{padding:5px 10px;font-size:10px;width:auto}
+        .tx-list{display:flex;flex-direction:column;gap:8px}
+        .tx-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border);transition:all .3s;backdrop-filter:blur(8px)}
+        .tx-item:hover{border-color:var(--border-hover)}
+        .tx-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+        .tx-icon.income{background:rgba(16,185,129,.1);color:var(--success)}.tx-icon.expense{background:rgba(239,68,68,.1);color:var(--danger)}.tx-icon.pending{background:rgba(245,158,11,.1);color:var(--warning)}
+        .tx-details{flex:1;min-width:0}.tx-title{font-size:12px;font-weight:600}.tx-date{font-size:10px;color:var(--text-muted)}
+        .tx-amount{font-family:'Orbitron';font-size:12px;font-weight:700;text-align:right}
+        .tx-amount.positive{color:var(--success)}.tx-amount.negative{color:var(--danger)}
+        .tx-status{font-size:9px;padding:2px 8px;border-radius:4px;font-weight:600;display:inline-block;margin-top:2px}
+        .tx-status.success{background:rgba(16,185,129,.1);color:var(--success)}.tx-status.pending{background:rgba(245,158,11,.1);color:var(--warning)}.tx-status.failed{background:rgba(239,68,68,.1);color:var(--danger)}
+        .tx-ai-note{font-size:9px;color:var(--accent-3);margin-top:2px;display:flex;align-items:center;gap:3px}.tx-ai-note i{font-size:8px}
+        .tutorial-steps{display:flex;flex-direction:column;gap:12px}
+        .tutorial-step{display:flex;gap:14px;padding:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);transition:all .3s;backdrop-filter:blur(8px)}
+        .tutorial-step:hover{border-color:var(--border-hover)}
+        .step-num{width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--accent-gradient-2);display:flex;align-items:center;justify-content:center;font-family:'Orbitron';font-size:13px;font-weight:900;color:#fff}
+        .step-content{flex:1}.step-title{font-size:13px;font-weight:600;margin-bottom:4px}.step-desc{font-size:11px;color:var(--text-muted);line-height:1.6}
+        .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:flex-end;justify-content:center}
+        .modal-overlay.show{display:flex;animation:fadeIn .3s ease}
+        .modal-sheet{width:100%;max-width:480px;max-height:85vh;background:rgba(18,18,32,.95);border-radius:20px 20px 0 0;border:1px solid var(--border);border-bottom:none;overflow-y:auto;animation:slideUp .4s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(20px)}
+        @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        .modal-handle{width:40px;height:4px;border-radius:2px;background:var(--text-muted);margin:12px auto 0}
+        .modal-img{width:100%;height:200px;object-fit:cover}
+        .modal-body{padding:20px}
+        .modal-title{font-family:'Orbitron';font-size:18px;font-weight:700;margin-bottom:8px}
+        .modal-desc{font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.7}
+        .modal-price-row{display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--bg-card);border-radius:var(--radius);margin-bottom:16px;border:1px solid var(--border)}
+        .modal-price{font-family:'Orbitron';font-size:22px;font-weight:900;color:var(--accent-3)}
+        .modal-price small{font-size:11px;color:var(--text-muted);font-family:'Inter'}
+        .modal-features{margin-bottom:20px}.modal-features h4{font-size:12px;font-weight:600;margin-bottom:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px}
+        .feature-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+        .feature-list li{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:8px}.feature-list li i{color:var(--success);font-size:11px}
+        .info-box{padding:14px;border-radius:var(--radius);margin-bottom:16px;background:rgba(6,182,212,.05);border:1px solid rgba(6,182,212,.15);font-size:11px;color:var(--text-secondary);line-height:1.7;display:flex;gap:10px;backdrop-filter:blur(8px)}
+        .info-box i{color:var(--accent-3);font-size:14px;flex-shrink:0;margin-top:2px}
+        .ai-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.2));color:var(--accent-3);text-transform:uppercase;letter-spacing:.5px}
+        .ai-badge i{font-size:8px}
+        .toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;width:calc(100% - 40px);max-width:440px}
+        .toast{padding:14px 18px;border-radius:var(--radius);background:rgba(18,18,32,.95);border:1px solid var(--border);backdrop-filter:blur(20px);display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;animation:toastIn .4s cubic-bezier(.16,1,.3,1);box-shadow:0 4px 24px rgba(0,0,0,.4)}
+        .toast.leaving{animation:toastOut .3s ease forwards}
+        @keyframes toastIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes toastOut{to{opacity:0;transform:translateY(-20px)}}
+        .toast i{font-size:16px;flex-shrink:0}
+        .toast.success i{color:var(--success)}.toast.error i{color:var(--danger)}.toast.info i{color:var(--accent-3)}.toast.warning i{color:var(--warning)}
+        .app-footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:100;background:rgba(8,8,16,.85);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+        .footer-info{font-size:10px;color:var(--text-muted)}.footer-dev{font-size:10px;color:var(--text-muted);display:flex;align-items:center;gap:4px}.footer-dev a{color:var(--accent-1);text-decoration:none;font-weight:600}
+        .empty-state{text-align:center;padding:40px 20px;color:var(--text-muted)}.empty-state i{font-size:48px;margin-bottom:12px;opacity:.3}.empty-state p{font-size:13px}
+        .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;margin-right:4px;animation:pulse 2s ease-in-out infinite}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .menu-overlay{display:none;position:fixed;inset:0;z-index:280;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+        .menu-overlay.show{display:block;animation:fadeIn .2s ease}
+        .menu-panel{position:absolute;right:0;top:0;bottom:0;width:280px;max-width:80vw;background:rgba(12,12,22,.95);backdrop-filter:blur(24px);border-left:1px solid var(--border);animation:menuSlide .3s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;overflow-y:auto}
+        @keyframes menuSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+        .menu-header{padding:20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+        .menu-header .brand-name{font-size:13px}
+        .menu-close{width:32px;height:32px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:14px}
+        .menu-close:hover{border-color:var(--border-hover);color:var(--danger)}
+        .menu-items{flex:1;padding:12px;display:flex;flex-direction:column;gap:4px}
+        .menu-item{padding:12px 14px;border-radius:10px;color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px}
+        .menu-item:hover{background:var(--bg-card);color:var(--text-primary)}
+        .menu-item i{width:20px;text-align:center;font-size:14px}
+        .menu-divider{height:1px;background:var(--border);margin:8px 0}
+        .menu-footer{padding:12px;border-top:1px solid var(--border)}
+        .menu-dev-trigger{color:var(--text-muted);font-size:11px!important;opacity:.5}
+        .menu-dev-trigger:hover{opacity:1;color:var(--accent-1)}
+        .dev-login-overlay{display:none;position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px}
+        .dev-login-overlay.show{display:flex;animation:fadeIn .25s ease}
+        .dev-login-box{background:rgba(18,18,32,.95);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:340px;backdrop-filter:blur(20px);animation:modalPop .35s cubic-bezier(.16,1,.3,1)}
+        .dev-login-box h3{font-family:'Orbitron';font-size:14px;font-weight:700;margin-bottom:4px}
+        .dev-login-box p{font-size:11px;color:var(--text-muted);margin-bottom:16px}
+        .dev-login-box input{width:100%;padding:12px 16px;border-radius:var(--radius);background:var(--bg-card);border:1.5px solid var(--border);color:var(--text-primary);font-size:14px;outline:none;margin-bottom:12px;font-family:'Inter'}
+        .dev-login-box input:focus{border-color:var(--accent-1)}
+        .dev-login-box .login-error{font-size:11px;color:var(--danger);margin-bottom:8px;display:none}
+        .dev-login-box .login-error.show{display:block}
+        .dev-panel-overlay{display:none;position:fixed;inset:0;z-index:290;background:rgba(8,8,16,.97);backdrop-filter:blur(20px);flex-direction:column}
+        .dev-panel-overlay.show{display:flex;animation:fadeIn .25s ease}
+        .dev-panel-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(12,12,22,.8);backdrop-filter:blur(16px);flex-shrink:0}
+        .dev-panel-header h3{font-family:'Orbitron';font-size:13px;font-weight:700;color:var(--accent-3);display:flex;align-items:center;gap:8px}
+        .dev-panel-header h3 i{font-size:14px}
+        .dev-panel-tabs{display:flex;gap:4px;padding:10px 20px;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;flex-shrink:0;background:rgba(12,12,22,.6)}
+        .dev-panel-tabs::-webkit-scrollbar{display:none}
+        .dev-tab{flex-shrink:0;padding:7px 14px;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--text-muted);font-size:11px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+        .dev-tab:hover{color:var(--text-secondary);background:var(--bg-card)}
+        .dev-tab.active{background:var(--bg-card);border-color:var(--border-hover);color:var(--accent-3)}
+        .dev-panel-content{flex:1;overflow-y:auto;padding:16px 20px}
+        .dev-section{display:none;animation:fadeUp .3s ease}.dev-section.active{display:block}
+        .dev-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+        .dev-stat{padding:14px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border);backdrop-filter:blur(8px)}
+        .dev-stat .stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+        .dev-stat .stat-value{font-family:'Orbitron';font-size:16px;font-weight:900;color:var(--accent-3)}
+        .dev-form-group{margin-bottom:14px}
+        .dev-form-group label{font-size:11px;color:var(--text-muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+        .dev-form-group input,.dev-form-group textarea,.dev-form-group select{width:100%;padding:10px 14px;border-radius:var(--radius);background:var(--bg-card);border:1.5px solid var(--border);color:var(--text-primary);font-size:13px;outline:none;font-family:'Inter';resize:vertical;backdrop-filter:blur(8px)}
+        .dev-form-group input:focus,.dev-form-group textarea:focus,.dev-form-group select:focus{border-color:var(--accent-1)}
+        .dev-form-group select option{background:var(--bg-primary);color:var(--text-primary)}
+        .dev-form-group textarea{min-height:80px}
+        .dev-tx-actions{display:flex;gap:6px;margin-top:6px}
+        .complaint-overlay{display:none;position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:flex-end;justify-content:center}
+        .complaint-overlay.show{display:flex;animation:fadeIn .3s ease}
+        .complaint-sheet{width:100%;max-width:480px;background:rgba(18,18,32,.95);border-radius:20px 20px 0 0;border:1px solid var(--border);border-bottom:none;overflow-y:auto;animation:slideUp .4s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(20px)}
+        .complaint-body{padding:20px}
+        .complaint-item{padding:14px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border);margin-bottom:8px;backdrop-filter:blur(8px)}
+        .complaint-item .comp-meta{font-size:10px;color:var(--text-muted);margin-bottom:6px}
+        .complaint-item .comp-msg{font-size:12px;color:var(--text-secondary);line-height:1.6}
+        .complaint-item .comp-status{font-size:9px;padding:2px 8px;border-radius:4px;font-weight:600;display:inline-block;margin-top:6px}
+        .complaint-item .comp-status.open{background:rgba(245,158,11,.1);color:var(--warning)}
+        .complaint-item .comp-status.resolved{background:rgba(16,185,129,.1);color:var(--success)}
+        .complaint-item .comp-actions{display:flex;gap:6px;margin-top:8px}
+        .broadcast-popup{display:none;position:fixed;top:0;left:0;right:0;z-index:400;background:linear-gradient(135deg,rgba(124,58,237,.95),rgba(37,99,235,.95));padding:14px 20px;color:#fff;animation:slideDown .4s cubic-bezier(.16,1,.3,1)}
+        .broadcast-popup.show{display:flex;align-items:center;gap:12px}
+        @keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+        .broadcast-popup .bc-icon{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+        .broadcast-popup .bc-content{flex:1;min-width:0}
+        .broadcast-popup .bc-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:.7;font-weight:600}
+        .broadcast-popup .bc-msg{font-size:12px;font-weight:500;line-height:1.5}
+        .broadcast-popup .bc-close{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;flex-shrink:0;transition:background .2s}
+        .broadcast-popup .bc-close:hover{background:rgba(255,255,255,.3)}
+        .dev-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:3px;font-size:8px;font-weight:800;background:var(--danger);color:#fff;letter-spacing:.5px;vertical-align:middle}
+        .price-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;scroll-snap-type:x mandatory;-ms-overflow-style:none;scrollbar-width:none}
+        .price-scroll::-webkit-scrollbar{display:none}
+        .price-card{flex-shrink:0;min-width:120px;padding:14px 16px;border-radius:var(--radius);background:var(--bg-card);border:1.5px solid var(--border);text-align:center;cursor:pointer;transition:all .3s;scroll-snap-align:start;backdrop-filter:blur(8px);position:relative}
+        .price-card:hover{border-color:var(--border-hover);background:var(--bg-card-hover);transform:translateY(-2px)}
+        .price-card.selected{border-color:var(--accent-1);background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(37,99,235,.1));box-shadow:0 0 20px rgba(124,58,237,.15)}
+        .price-card .price-label{font-size:10px;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+        .price-card .price-value{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;color:var(--text-primary)}
+        .price-card .price-unit{font-size:9px;color:var(--text-muted);margin-top:2px}
+        .price-card.popular::after{content:'POPULER';position:absolute;top:-8px;right:-6px;padding:2px 8px;border-radius:4px;font-size:8px;font-weight:800;background:var(--accent-gradient-2);color:#fff;letter-spacing:.5px}
+        .price-scroll-label{font-size:11px;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+        .price-scroll-label i{color:var(--accent-3);font-size:10px}
+        @media(min-width:481px){.app-container{box-shadow:0 0 60px rgba(0,0,0,.5);border-left:1px solid var(--border);border-right:1px solid var(--border)}}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-orbs"><div class="bg-orb"></div><div class="bg-orb"></div></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- LOGIN SYSTEM -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-box">
+            <div class="brand-icon" style="margin:0 auto 12px;width:44px;height:44px;font-size:20px;"><i class="fas fa-bolt"></i></div>
+            <h2>GALAXY MARKET</h2>
+            <p>Masuk atau buat akun baru untuk melanjutkan</p>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            <div class="auth-error" id="authError">Error message</div>
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <input type="text" class="auth-input" id="loginUser" placeholder="Username" required autocomplete="off">
+                <input type="password" class="auth-input" id="loginPass" placeholder="Password" required>
+                <button type="submit" class="auth-btn"><i class="fas fa-right-to-bracket"></i> Masuk</button>
+            </form>
+            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                <input type="text" class="auth-input" id="regUser" placeholder="Buat Username" required autocomplete="off">
+                <input type="password" class="auth-input" id="regPass" placeholder="Buat Password" required>
+                <button type="submit" class="auth-btn"><i class="fas fa-user-plus"></i> Daftar Akun</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POST PURCHASE POPUP -->
+    <div class="post-purchase-overlay" id="postPurchaseOverlay" onclick="closePostPurchase(event)">
+        <div class="post-purchase-box" onclick="event.stopPropagation()">
+            <div class="pp-icon"><i class="fas fa-check"></i></div>
+            <div class="pp-title">Pembelian Berhasil!</div>
+            <div class="pp-desc" id="ppDesc">Hubungi kontak di bawah untuk proses selanjutnya:</div>
+            <div id="ppActions"></div>
+            <button class="btn btn-secondary" onclick="closePostPurchaseForce()" style="margin-top:10px;"><i class="fas fa-times"></i> Tutup</button>
+        </div>
+    </div>
+
+    <div class="broadcast-popup" id="broadcastPopup">
+        <div class="bc-icon"><i class="fas fa-bullhorn"></i></div>
+        <div class="bc-content">
+            <div class="bc-label">Pengumuman dari GALAXY STURE</div>
+            <div class="bc-msg" id="broadcastMsg"></div>
+        </div>
+        <div class="bc-close" onclick="dismissBroadcast()"><i class="fas fa-times"></i></div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display:none;">
+        <header class="app-header">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="brand-name">GALAXY MARKET</div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" onclick="openMenu()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+                    <button class="header-btn" onclick="showNotif()" aria-label="Notifikasi">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notifBadge">0</span>
+                    </button>
+                </div>
+            </div>
+            <div class="balance-bar">
+                <div>
+                    <div class="balance-label">Saldo Anda <span id="roleBadgeHeader"></span></div>
+                    <div class="balance-amount" id="balanceDisplay">Rp 0</div>
+                </div>
+                <button class="balance-topup-btn" onclick="switchSection('topup')"><i class="fas fa-plus"></i> Top Up</button>
+            </div>
+        </header>
+
+        <nav class="nav-tabs" role="tablist">
+            <button class="nav-tab active" data-section="products" role="tab"><i class="fas fa-box"></i> Produk</button>
+            <button class="nav-tab" data-section="topup" role="tab"><i class="fas fa-wallet"></i> Top Up</button>
+            <button class="nav-tab" data-section="history" role="tab"><i class="fas fa-clock-rotate-left"></i> Riwayat</button>
+            <button class="nav-tab" data-section="tutorial" role="tab"><i class="fas fa-book"></i> Tutorial</button>
+        </nav>
+
+        <section class="section active" id="sec-products"><div class="section-title">Sewa Produk</div><div class="products-grid" id="productsGrid"></div></section>
+        <section class="section" id="sec-topup">
+            <div class="section-title">Top Up Saldo <span class="ai-badge"><i class="fas fa-microchip"></i> AI Verify</span></div>
+            <div class="info-box"><i class="fas fa-circle-info"></i><div>Pilih nominal, scan QR untuk transfer, lalu upload bukti. <strong>AI</strong> akan otomatis memverifikasi bukti transfer Anda.</div></div>
+            <div class="topup-amounts" id="topupAmounts"></div>
+            <div class="custom-topup"><input type="number" id="customAmount" placeholder="Atau masukkan nominal lain..." min="1000" step="1000"><button class="btn btn-secondary btn-sm" onclick="selectCustomAmount()" style="width:auto;white-space:nowrap;">Pilih</button></div>
+            <div style="margin-bottom:16px;"><div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">Metode Pembayaran</div><div class="payment-methods"><div class="pay-method selected" data-method="qris" onclick="selectPayMethod(this)"><i class="fas fa-qrcode"></i> QRIS</div><div class="pay-method" data-method="dana" onclick="selectPayMethod(this)"><i class="fas fa-wallet"></i> DANA</div><div class="pay-method" data-method="gopay" onclick="selectPayMethod(this)"><i class="fas fa-money-bill-wave"></i> GoPay</div><div class="pay-method" data-method="ovo" onclick="selectPayMethod(this)"><i class="fas fa-coins"></i> OVO</div><div class="pay-method" data-method="bank" onclick="selectPayMethod(this)"><i class="fas fa-building-columns"></i> Bank</div></div></div>
+            <button class="btn btn-primary" id="generateQRBtn" onclick="generateQR()" disabled><i class="fas fa-qrcode"></i> Tampilkan QR Pembayaran<span class="spinner" id="qrSpinner"></span></button>
+            <div class="qr-section" id="qrSection">
+                <div class="qr-title">Scan QR Code untuk Pembayaran</div><div class="qr-subtitle" id="qrPayMethod">QRIS — GALAXY STURE</div><div class="qr-amount" id="qrAmountDisplay">Rp 0</div>
+                <div class="qr-image-wrap" title="Scan QR"><img src="https://files.catbox.moe/9q55hv.jpg" alt="QR Code" crossorigin="anonymous"></div>
+                <div class="qr-timer"><i class="fas fa-clock"></i> Berlaku <span id="qrTimer">05:00</span></div>
+                <button class="btn btn-primary" onclick="showUploadSection()" style="margin-bottom:8px;"><i class="fas fa-upload"></i> Saya Sudah Transfer, Kirim Bukti</button>
+                <button class="btn btn-secondary" onclick="cancelQR()"><i class="fas fa-times"></i> Batal</button>
+            </div>
+            <div class="verify-progress" id="verifyProgress"><div class="verify-icon"><i class="fas fa-microchip"></i></div><p> AI sedang memverifikasi bukti transfer...</p><div class="verify-steps"><div id="vs1"><i class="fas fa-circle"></i> Mengunggah gambar ke AI</div><div id="vs2"><i class="fas fa-circle"></i> Menganalisis bukti transfer</div><div id="vs3"><i class="fas fa-circle"></i> Memverifikasi nominal & status</div><div id="vs4"><i class="fas fa-circle"></i> Mengupdate saldo</div></div></div>
+            <div class="upload-area" id="uploadSection"><div class="section-title">Kirim Bukti Transaksi</div><div class="info-box"><i class="fas fa-camera"></i><div>Upload screenshot bukti transfer. <strong>Gemini 2.5 Flash</strong> akan menganalisis gambar dan otomatis memverifikasi.</div></div><div class="upload-dropzone" id="dropzone"><i class="fas fa-cloud-arrow-up"></i><p>Ketuk atau seret gambar ke sini<br><strong>JPG, PNG, WEBP — Maks 5MB</strong></p><input type="file" accept="image/*" id="proofInput" onchange="handleFileSelect(event)"></div><div class="upload-preview" id="uploadPreview"><img id="previewImg" src="" alt="Preview"></div><div style="margin-top:12px;display:flex;gap:8px;"><button class="btn btn-primary" id="sendProofBtn" onclick="sendProof()" disabled style="flex:1;"><i class="fas fa-paper-plane"></i> Verifikasi dengan AI<span class="spinner" id="proofSpinner"></span></button><button class="btn btn-secondary" onclick="cancelUpload()" style="flex:0 0 auto;"><i class="fas fa-arrow-left"></i></button></div></div>
+        </section>
+        <section class="section" id="sec-history"><div class="section-title">Riwayat Transaksi</div><div class="tx-list" id="txList"></div></section>
+        <section class="section" id="sec-tutorial">
+            <div class="section-title">Cara Menggunakan Sistem</div><div class="tutorial-steps" id="tutorialSteps"></div>
+        </section>
+    </div>
+
+    <footer class="app-footer" id="appFooter" style="display:none;"><div class="footer-info"><span class="pulse-dot"></span> GALAXY STURE</div><div class="footer-dev">dev <a href="https://t.me/gaxx4u" target="_blank">@gaxx4u</a></div></footer>
+
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()">
+        <div class="menu-panel" onclick="event.stopPropagation()">
+            <div class="menu-header"><div class="brand-name">GALAXY MARKET</div><button class="menu-close" onclick="closeMenu()"><i class="fas fa-times"></i></button></div>
+            <div class="menu-items">
+                <div class="menu-item" onclick="closeMenu();switchSection('products')"><i class="fas fa-box"></i> Produk</div>
+                <div class="menu-item" onclick="closeMenu();switchSection('topup')"><i class="fas fa-wallet"></i> Top Up</div>
+                <div class="menu-item" onclick="closeMenu();switchSection('history')"><i class="fas fa-clock-rotate-left"></i> Riwayat</div>
+                <div class="menu-item" onclick="closeMenu();openComplaintForm()"><i class="fas fa-comment-dots"></i> Komplain</div>
+                <div class="menu-divider"></div>
+                <div class="menu-item" onclick="closeMenu();openDevLogin()"><i class="fas fa-shield-halved"></i> Admin / Staff Panel</div>
+                <div class="menu-item" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dev-login-overlay" id="devLoginOverlay" onclick="closeDevLogin(event)">
+        <div class="dev-login-box" onclick="event.stopPropagation()">
+            <h3><i class="fas fa-lock" style="color:var(--accent-1);margin-right:6px;"></i> Staff Access</h3>
+            <p>Masukkan password akun staff/developer.</p>
+            <div class="login-error" id="loginError">Password salah / Akun tidak memiliki akses!</div>
+            <input type="password" id="devPassInput" placeholder="Password..." onkeydown="if(event.key==='Enter')devLogin()">
+            <button class="btn btn-primary" onclick="devLogin()"><i class="fas fa-right-to-bracket"></i> Masuk Panel</button>
+            <button class="btn btn-secondary" style="margin-top:8px;" onclick="closeDevLogin()"><i class="fas fa-arrow-left"></i> Kembali</button>
+        </div>
+    </div>
+
+    <div class="dev-panel-overlay" id="devPanel">
+        <div class="dev-panel-header">
+            <h3><i class="fas fa-shield-halved"></i> <span id="devPanelTitle">ADMIN</span> PANEL <span class="dev-badge" id="devPanelBadge">STAFF</span></h3>
+            <button class="menu-close" onclick="closeDevPanel()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="dev-panel-tabs" id="devPanelTabsContainer">
+            <div class="dev-tab active" data-dtab="overview" onclick="switchDevTab('overview')"><i class="fas fa-chart-pie"></i> Overview</div>
+            <div class="dev-tab" data-dtab="accounts" onclick="switchDevTab('accounts')"><i class="fas fa-users"></i> Akun</div>
+            <div class="dev-tab" data-dtab="products" onclick="switchDevTab('products')"><i class="fas fa-box"></i> Produk</div>
+            <div class="dev-tab" data-dtab="complaints" onclick="switchDevTab('complaints')"><i class="fas fa-comment-dots"></i> Komplain</div>
+            <div class="dev-tab" data-dtab="transactions" onclick="switchDevTab('transactions')"><i class="fas fa-receipt"></i> Transaksi</div>
+            <div class="dev-tab" data-dtab="addsaldo" onclick="switchDevTab('addsaldo')"><i class="fas fa-plus-circle"></i> Add Saldo</div>
+            <div class="dev-tab" data-dtab="broadcast" onclick="switchDevTab('broadcast')"><i class="fas fa-bullhorn"></i> Broadcast</div>
+        </div>
+        <div class="dev-panel-content">
+            <div class="dev-section active" id="dsec-overview"><div class="dev-stat-grid" id="devStats"></div></div>
+            
+            <div class="dev-section" id="dsec-accounts">
+                <div class="section-title">Kelola Akun Staff</div>
+                <div style="padding:16px;border-radius:var(--radius-lg);background:var(--bg-card);border:1px solid var(--border);margin-bottom:16px;">
+                    <div class="dev-form-group"><label>Username</label><input type="text" id="devAccUser" placeholder="Nama akun..."></div>
+                    <div class="dev-form-group"><label>Password</label><input type="text" id="devAccPass" placeholder="Password..."></div>
+                    <div class="dev-form-group"><label>Role Akun</label>
+                        <select id="devAccRole">
+                            <option value="user">User Biasa</option>
+                            <option value="reseller">Reseller (RESS)</option>
+                            <option value="topup">Admin Top Up (Dana/Saldo)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="devAddAccount()"><i class="fas fa-user-plus"></i> Tambah Akun</button>
+                </div>
+                <div class="section-title">Daftar Semua Akun</div>
+                <div id="devAccountsList"></div>
+            </div>
+
+            <div class="dev-section" id="dsec-products"><div class="section-title">Kelola Ketersediaan Produk</div><div id="devProductsList"></div></div>
+            <div class="dev-section" id="dsec-complaints"><div class="section-title">Daftar Komplain</div><div id="devComplaints"></div></div>
+            <div class="dev-section" id="dsec-transactions"><div class="section-title">Kelola Transaksi</div><div id="devTransactions"></div></div>
+            <div class="dev-section" id="dsec-addsaldo">
+                <div class="section-title">Tambah Saldo Manual</div>
+                <div style="padding:16px;border-radius:var(--radius-lg);background:var(--bg-card);border:1px solid var(--border);">
+                    <div style="font-size:11px;color:var(--text-muted);margin-bottom:16px;">Saldo Anda saat ini: <strong id="devCurrentBalance" style="color:var(--accent-3);"></strong></div>
+                    <div class="dev-form-group"><label>Nominal</label><input type="number" id="devAddAmount" placeholder="Contoh: 10000" min="1"></div>
+                    <div class="dev-form-group"><label>Catatan (opsional)</label><input type="text" id="devAddNote" placeholder="Contoh: Fix trx gagal #5"></div>
+                    <button class="btn btn-success" onclick="devAddSaldo()"><i class="fas fa-plus"></i> Tambah Saldo</button>
+                </div>
+            </div>
+            <div class="dev-section" id="dsec-broadcast">
+                <div class="section-title">Broadcast ke Pengguna</div>
+                <div style="padding:16px;border-radius:var(--radius-lg);background:var(--bg-card);border:1px solid var(--border);margin-bottom:16px;">
+                    <div class="dev-form-group"><label>Pesan Broadcast</label><textarea id="devBroadcastMsg" placeholder="Tulis pesan pengumuman..."></textarea></div>
+                    <button class="btn btn-primary" onclick="devSendBroadcast()"><i class="fas fa-paper-plane"></i> Kirim Broadcast</button>
+                </div>
+                <div class="section-title">Riwayat Broadcast</div><div id="devBroadcastList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="complaint-overlay" id="complaintOverlay" onclick="closeComplaintForm(event)">
+        <div class="complaint-sheet" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <div class="complaint-body">
+                <div class="modal-title" style="font-size:16px;">Komplain ke Pemilik</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Sampaikan keluhan atau masalah Anda.</div>
+                <div class="dev-form-group"><label>Nama Anda</label><input type="text" id="compName" placeholder="Nama panggilan..."></div>
+                <div class="dev-form-group"><label>Pesan Komplain</label><textarea id="compMsg" placeholder="Jelaskan masalah Anda..."></textarea></div>
+                <button class="btn btn-primary" onclick="submitComplaint()"><i class="fas fa-paper-plane"></i> Kirim Komplain</button>
+                <button class="btn btn-secondary" style="margin-top:8px;" onclick="closeComplaintForm()"><i class="fas fa-arrow-left"></i> Kembali</button>
+                <div style="margin-top:20px;"><div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Riwayat Komplain Saya</div><div id="myComplaints"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <img class="modal-img" id="modalImg" src="" alt="Produk">
+            <div class="modal-body">
+                <div class="modal-title" id="modalTitle"></div>
+                <div class="modal-desc" id="modalDesc"></div>
+                <div class="modal-features"><h4>Fitur Termasuk</h4><ul class="feature-list" id="modalFeatureList"></ul></div>
+                <div class="price-scroll-label"><i class="fas fa-tags"></i> Pilih Paket Harga</div>
+                <div class="price-scroll" id="modalPriceScroll"></div>
+                <div class="modal-price-row"><div><div class="modal-price" id="modalPrice">Rp 0</div><small id="modalPriceNote">-</small></div><div style="text-align:right;"><div style="font-size:10px;color:var(--text-muted);">Saldo Anda</div><div style="font-family:'Orbitron';font-size:13px;color:var(--text-primary);" id="modalBalance">Rp 0</div></div></div>
+                <button class="btn btn-primary" id="rentBtn" onclick="rentProduct()"><i class="fas fa-shopping-cart"></i> Sewa Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.onkeydown=function(e){if(e.keyCode===123)return false;if(e.ctrlKey&&e.shiftKey&&e.keyCode==='I')return false;if(e.ctrlKey&&e.shiftKey&&e.keyCode==='J')return false;if(e.ctrlKey&&e.keyCode==='U')return false;}
+
+const GEMINI_API_KEY='AIzaSyDBH6AektM3vEXrrNbNbRwQ8owhn6To-8A';
+const GEMINI_MODEL='gemini-2.5-flash-preview-05-20';
+const QR_IMAGE_URL='https://files.catbox.moe/9q55hv.jpg';
+
+const PRODUCTS_DATA=[
+    {id:1,name:"Murbug Gax4u",desc:"Murbug dengan sistem pelayanan terbaik serta amanah dan all menu gacor.",img:"https://files.catbox.moe/y9w4ck.jpg",available:true,features:["Sender di sedian","Type bug bebas spam","Menggunakan Sc scary death","Support all wa","Buy di atas ress get apk aync","sc dewa on","sc cikidaw otw","Staf sender free"],tele:"https://t.me/+l83DUhcnewxlYzg1",wa:null,prices:[{label:"Premium 30 day",amount:8000,popular:false},{label:"Premium 99 day",amount:14000,popular:false},{label:"Reseller 30 day",amount:16000,popular:true},{label:"Reseller 99 day",amount:22000,popular:false},{label:"Partner 30 day",amount:26000,popular:true},{label:"Partner 99 day",amount:30000,popular:false},{label:"Owner 30 day",amount:36000,popular:false},{label:"Owner 99 day",amount:42000,popular:false},{label:"High owner 99 day",amount:58000,popular:false}]},
+    {id:2,name:"APK OTAX",desc:"Apk bug dengan fitur terbaik, sender global, menu bug group, dan feature sadap hp.",img:"https://files.catbox.moe/bh4m8z.jpg",available:true,features:["Sender global on","Tidak perlu khawatir sender","Memu bug gacor","Menu tols banyak","Memiliki fitur RAT"],tele:"https://t.me/gaxx4u",wa:"6283170994108",prices:[{label:"1 Bulan",amount:40000,popular:false},{label:"Full update (wajib tele)",amount:60000,popular:false},{label:"Reseller",amount:80000,popular:true}]},
+    {id:3,name:"MantaXrat",desc:"Apk bug fitur tercanggih dan terbanyak, rat dan sender global.",img:"https://files.catbox.moe/lbis2s.jpg",available:true,features:["Gausah khawatir sender","Sender global on terus","Rat work","Bug group on","Bug gacor"],tele:"https://t.me/gaxx4u",wa:"6283170994108",prices:[{label:"1 bulan",amount:40000,popular:false},{label:"Full up (wajib tele)",amount:60000,popular:false}]},
+    {id:4,name:"All script",desc:"Semua script bot bug gacor, not is ampas.",img:"https://files.catbox.moe/pnta9t.jpg",available:true,features:["Base script AyncKoujiXbeta","Sell script auto order xiu ming","Sell script devil tr4sh","Sell script bot limit","Sell script madnass core"],tele:"https://t.me/gaxx4u",wa:"6283170994108",prices:[{label:"AyncKoujiXbeta",amount:10000,popular:false},{label:"Sc auto order",amount:5000,popular:false},{label:"Devil trash",amount:12000,popular:true},{label:"Sc bot limit",amount:2000,popular:false},{label:"sc madnass",amount:3000,popular:true}]},
+    {id:5,name:" Partner Base",desc:"Partner base yang memiliki banyak base.",img:"https://files.catbox.moe/vv0njb.jpg",available:true,features:["Base app real","Base sc bug","Base sc cpanel","Base web pishing sadap kamera"],tele:"https://t.me/gaxx4u",wa:"6283170994108",prices:[{label:"PARTNER",amount:15000,popular:false},{label:"TK BASE",amount:25000,popular:true},{label:"OWNER BASE",amount:45000,popular:true}]},
+    {id:6,name:"AYNC UPDATE 1.5",desc:"Apk yang berguna untuk membuat hp korban crash,blank,maupun delay, all fitur work.",img:"https://files.catbox.moe/xv1txm.jpg",available:true,features:["Dana pelajar","All feature work","New update func delay","New ui & color"],tele:"https://t.me/gaxx4u",wa:"6283170994108",prices:[{label:"Akses 1 day",amount:5000,popular:false},{label:"Akses 1 mouth",amount:25000,popular:true},{label:"Akses full up",amount:45000,popular:true},{label:"Akses reseller ",amount:55000,popular:false},{label:"Akses owner ",amount:75000,popular:false}]}
+];
+const TOPUP_AMOUNTS=[5000,10000,15000,20000,25000,50000];
+const TUTORIALS=[{title:"Pilih Produk",desc:"Jelajahi katalog produk di tab 'Produk'."},{title:"Pilih Paket Harga",desc:"Di halaman detail, geser kotak harga horizontal untuk pilih paket."},{title:"Pastikan Saldo Cukup",desc:"Cek saldo di bagian atas. Jika kurang, lakukan top-up dulu."},{title:"Top Up Saldo",desc:"Pilih nominal, metode bayar, klik 'Tampilkan QR Pembayaran'."},{title:"Scan QR & Transfer",desc:"Scan QR GALAXY STURE dengan e-wallet/mobile banking."},{title:"Kirim Bukti Transfer",desc:"Upload screenshot bukti transfer yang jelas."},{title:"AI Auto-Verifikasi",desc:"Gemini AI menganalisis bukti otomatis. Saldo langsung ditambah jika valid."},{title:"Sewa Produk",desc:"Kembali ke produk, pilih paket, klik 'Sewa Sekarang'. Done!"}];
+
+let state={balance:0,selectedTopupAmount:0,selectedPayMethod:'qris',selectedProduct:null,selectedPriceIndex:0,qrTimerInterval:null,qrSecondsLeft:300,proofFile:null,proofBase64:null,transactions:[],nextTxId:1,isDev:false,role:'user'};
+let PRODUCTS=PRODUCTS_DATA;
+let currentUser=null;
+
+function loadState(){try{const s=localStorage.getItem('galaxy_market_v2');if(s){const p=JSON.parse(s);state.balance=p.balance||0;state.transactions=p.transactions||[];state.nextTxId=p.nextTxId||1;}const ps=localStorage.getItem('galaxy_products_state');if(ps){const pState=JSON.parse(ps);PRODUCTS=PRODUCTS_DATA.map(p=>({...p,available:pState[p.id]!==undefined?pState[p.id]:p.available}));}}catch(e){}}
+function saveState(){try{localStorage.setItem('galaxy_market_v2',JSON.stringify({balance:state.balance,transactions:state.transactions,nextTxId:state.nextTxId}));const pState={};PRODUCTS.forEach(p=>pState[p.id]=p.available);localStorage.setItem('galaxy_products_state',JSON.stringify(pState));}catch(e){}}
+
+function loadUsers(){try{let users=JSON.parse(localStorage.getItem('galaxy_users')||'[]');if(!users.find(u=>u.user==='gax4u')){users.push({user:'gax4u',pass:'galaxy2011',role:'dev'});saveUsers(users);}return users;}catch(e){return[{user:'gax4u',pass:'galaxy2011',role:'dev'}];}}
+function saveUsers(u){localStorage.setItem('galaxy_users',JSON.stringify(u));}
+
+function switchAuthTab(tab){document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));if(tab==='login'){document.querySelector('.auth-tab:first-child').classList.add('active');document.getElementById('loginForm').classList.add('active');}else{document.querySelector('.auth-tab:last-child').classList.add('active');document.getElementById('registerForm').classList.add('active');}document.getElementById('authError').style.display='none';}
+function showAuthError(msg){const e=document.getElementById('authError');e.textContent=msg;e.style.display='block';}
+function handleRegister(e){e.preventDefault();const user=document.getElementById('regUser').value.trim();const pass=document.getElementById('regPass').value;if(!user||!pass){showAuthError('Isi semua kolom!');return;}const users=loadUsers();if(users.find(u=>u.user===user)){showAuthError('Username sudah dipakai!');return;}users.push({user,pass,role:'user'});saveUsers(users);showAuthError('Registrasi berhasil! Silakan Login.');switchAuthTab('login');document.getElementById('loginUser').value=user;}
+function handleLogin(e){e.preventDefault();const user=document.getElementById('loginUser').value.trim();const pass=document.getElementById('loginPass').value;const users=loadUsers();const acc=users.find(u=>u.user===user&&u.pass===pass);if(acc){currentUser=acc;state.role=acc.role;if(acc.role==='dev'||acc.role==='topup')state.isDev=true;localStorage.setItem('galaxy_current_user',JSON.stringify(acc));showApp();}else showAuthError('Username atau Password salah!');}
+function handleLogout(){localStorage.removeItem('galaxy_current_user');currentUser=null;state.isDev=false;state.role='user';document.getElementById('authOverlay').style.display='flex';document.getElementById('appContainer').style.display='none';document.getElementById('appFooter').style.display='none';}
+function showApp(){document.getElementById('authOverlay').style.display='none';document.getElementById('appContainer').style.display='block';document.getElementById('appFooter').style.display='flex';let badge='';if(currentUser.role==='dev')badge='<span class="role-badge-auth role-dev">DEV</span>';else if(currentUser.role==='reseller')badge='<span class="role-badge-auth role-ress">RESS</span>';else if(currentUser.role==='topup')badge='<span class="role-badge-auth role-topup">ADMIN</span>';document.getElementById('roleBadgeHeader').innerHTML=badge;initApp();}
+
+function showPostPurchase(product,priceLabel){const ov=document.getElementById('postPurchaseOverlay');const act=document.getElementById('ppActions');document.getElementById('ppDesc').innerHTML=`Pembelian <strong>${product.name}</strong> (${priceLabel}) berhasil! Hubungi kontak di bawah:`;let html='';if(product.id===1){html+=`<a href="${product.tele}" target="_blank" class="pp-contact-btn" style="border-color:var(--accent-3);"><i class="fab fa-telegram" style="color:var(--accent-3);"></i> Hubungi Telegram Murbug</a>`;}else{if(product.wa&&priceLabel.toLowerCase().includes('1 bulan'))html+=`<a href="https://wa.me/${product.wa}" target="_blank" class="pp-contact-btn" style="border-color:var(--success);"><i class="fab fa-whatsapp" style="color:var(--success);font-size:20px;"></i> Chat WA (1 Bulan)</a>`;if(product.tele)html+=`<a href="${product.tele}" target="_blank" class="pp-contact-btn" style="border-color:var(--accent-3);"><i class="fab fa-telegram" style="color:var(--accent-3);font-size:20px;"></i> Chat Telegram Dev</a>`;if(product.wa&&!priceLabel.toLowerCase().includes('1 bulan'))html+=`<a href="https://wa.me/${product.wa}" target="_blank" class="pp-contact-btn" style="border-color:var(--success);"><i class="fab fa-whatsapp" style="color:var(--success);font-size:20px;"></i> Chat WA</a>`;}act.innerHTML=html;ov.classList.add('show');}
+function closePostPurchase(e){if(e&&e.target!==e.currentTarget)return;closePostPurchaseForce();}
+function closePostPurchaseForce(){document.getElementById('postPurchaseOverlay').classList.remove('show');}
+
+function initApp(){loadState();renderProducts();renderTopupAmounts();renderHistory();renderTutorial();updateBalanceDisplay();initNavTabs();initDragDrop();checkUnreadBroadcasts();}
+document.addEventListener('DOMContentLoaded',()=>{const s=localStorage.getItem('galaxy_current_user');if(s){currentUser=JSON.parse(s);state.role=currentUser.role;if(currentUser.role==='dev'||currentUser.role==='topup')state.isDev=true;showApp();}else{document.getElementById('authOverlay').style.display='flex';}});
+
+function initNavTabs(){document.querySelectorAll('.nav-tab').forEach(t=>t.addEventListener('click',()=>switchSection(t.dataset.section)));}
+function switchSection(n){document.querySelectorAll('.nav-tab').forEach(t=>{t.classList.toggle('active',t.dataset.section===n);});document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));const e=document.getElementById('sec-'+n);if(e)e.classList.add('active');if(n!=='topup')cancelQR();}
+function renderProducts(){document.getElementById('productsGrid').innerHTML=PRODUCTS.map(p=>{const mp=Math.min(...p.prices.map(x=>x.amount));return`<div class="product-card" onclick="openProductModal(${p.id})"><img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy"><div class="product-badge ${p.available?'':'unavailable'}">${p.available?'Tersedia':'Habis'}</div><div class="product-info"><div class="product-name">${p.name}</div><div class="product-desc">${p.desc}</div><div class="product-price-from">Mulai <span>${formatRupiah(mp)}</span></div></div></div>`;}).join('');}
+
+function renderTopupAmounts(){document.getElementById('topupAmounts').innerHTML=TOPUP_AMOUNTS.map(a=>`<div class="topup-amount" onclick="selectTopupAmount(${a},this)"><div class="topup-amount-value">Rp ${a.toLocaleString('id-ID')}</div><div class="topup-amount-label">Top Up</div></div>`).join('');}
+function selectTopupAmount(a,el){state.selectedTopupAmount=a;document.querySelectorAll('.topup-amount').forEach(e=>e.classList.remove('selected'));if(el)el.classList.add('selected');document.getElementById('customAmount').value='';document.getElementById('generateQRBtn').disabled=false;}
+function selectCustomAmount(){const v=parseInt(document.getElementById('customAmount').value);if(!v||v<1000){showToast('Minimal Rp 1.000','warning');return;}state.selectedTopupAmount=v;document.querySelectorAll('.topup-amount').forEach(e=>e.classList.remove('selected'));document.getElementById('generateQRBtn').disabled=false;}
+function selectPayMethod(el){document.querySelectorAll('.pay-method').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');state.selectedPayMethod=el.dataset.method;}
+
+function generateQR(){if(!state.selectedTopupAmount||state.selectedTopupAmount<1000){showToast('Pilih nominal dulu','warning');return;}const btn=document.getElementById('generateQRBtn'),sp=document.getElementById('qrSpinner');btn.disabled=true;sp.style.display='block';setTimeout(()=>{sp.style.display='none';document.getElementById('qrSection').classList.add('show');const mn={qris:'QRIS',dana:'DANA',gopay:'GoPay',ovo:'OVO',bank:'Transfer Bank'};document.getElementById('qrPayMethod').textContent=`${mn[state.selectedPayMethod]} — GALAXY STURE`;document.getElementById('qrAmountDisplay').textContent=formatRupiah(state.selectedTopupAmount);startQRTimer();showToast('QR Code ditampilkan','success');},800);}
+function startQRTimer(){clearInterval(state.qrTimerInterval);state.qrSecondsLeft=300;updateTimerDisplay();state.qrTimerInterval=setInterval(()=>{state.qrSecondsLeft--;updateTimerDisplay();if(state.qrSecondsLeft<=0){clearInterval(state.qrTimerInterval);showToast('QR kedaluwarsa','error');cancelQR();}},1000);}
+function updateTimerDisplay(){const m=Math.floor(state.qrSecondsLeft/60).toString().padStart(2,'0'),s=(state.qrSecondsLeft%60).toString().padStart(2,'0');document.getElementById('qrTimer').textContent=`${m}:${s}`;document.getElementById('qrTimer').parentElement.style.color=state.qrSecondsLeft<60?'var(--danger)':'var(--warning)';}
+function cancelQR(){clearInterval(state.qrTimerInterval);document.getElementById('qrSection').classList.remove('show');document.getElementById('uploadSection').classList.remove('show');document.getElementById('verifyProgress').classList.remove('show');document.getElementById('generateQRBtn').disabled=!state.selectedTopupAmount;state.proofFile=null;state.proofBase64=null;document.getElementById('uploadPreview').classList.remove('show');document.getElementById('sendProofBtn').disabled=true;}
+function showUploadSection(){document.getElementById('uploadSection').classList.add('show');document.getElementById('uploadSection').scrollIntoView({behavior:'smooth',block:'start'});}
+function initDragDrop(){const dz=document.getElementById('dropzone');if(!dz)return;['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('dragover');}));['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('dragover');}));dz.addEventListener('drop',ev=>{if(ev.dataTransfer.files.length>0)processFile(ev.dataTransfer.files[0]);});}
+function handleFileSelect(e){if(e.target.files[0])processFile(e.target.files[0]);}
+function processFile(file){if(!file.type.startsWith('image/')){showToast('File harus gambar','error');return;}if(file.size>5*1024*1024){showToast('Maks 5MB','error');return;}state.proofFile=file;const r=new FileReader();r.onload=e=>{document.getElementById('previewImg').src=e.target.result;document.getElementById('uploadPreview').classList.add('show');document.getElementById('sendProofBtn').disabled=false;state.proofBase64=e.target.result.split(',')[1];};r.readAsDataURL(file);showToast('Bukti dipilih','success');}
+
+async function sendProof(){if(!state.proofFile||!state.proofBase64){showToast('Pilih bukti dulu','warning');return;}const btn=document.getElementById('sendProofBtn'),sp=document.getElementById('proofSpinner');btn.disabled=true;sp.style.display='block';const tx={id:state.nextTxId++,type:'topup',amount:state.selectedTopupAmount,status:'pending',date:new Date().toISOString(),title:`Top Up ${formatRupiah(state.selectedTopupAmount)}`,method:state.selectedPayMethod,aiVerified:false};state.transactions.unshift(tx);saveState();renderHistory();document.getElementById('uploadSection').classList.remove('show');const vp=document.getElementById('verifyProgress');vp.classList.add('show');vp.scrollIntoView({behavior:'smooth',block:'center'});setStep(1,'active');await delay(800);setStep(1,'done');setStep(2,'active');await delay(600);let result=null;try{result=await verifyWithGemini(state.proofBase64,state.proofFile.type,state.selectedTopupAmount);}catch(e){console.error(e);}setStep(2,'done');setStep(3,'active');await delay(600);if(result&&result.success){setStep(3,'done');setStep(4,'active');await delay(500);if(result.amount&&Math.abs(result.amount-state.selectedTopupAmount)<=500){tx.status='success';tx.aiVerified=true;state.balance+=state.selectedTopupAmount;saveState();updateBalanceDisplay();setStep(4,'done');await delay(500);vp.classList.remove('show');cancelQR();showToast(`Top Up ${formatRupiah(state.selectedTopupAmount)} berhasil!`,'success');switchSection('history');}else{const det=result.amount?formatRupiah(result.amount):'tidak terdeteksi';tx.status='failed';tx.aiVerified=true;tx.aiMessage=`Nominal tidak cocok: ${det}`;saveState();renderHistory();setStep(4,'done');await delay(500);vp.classList.remove('show');cancelQR();showToast(`Gagal: nominal (${det}) tidak cocok`,'error');switchSection('history');}}else{tx.status='failed';tx.aiVerified=true;tx.aiMessage=result?result.message:'Gagal analisis';saveState();renderHistory();setStep(3,'done');setStep(4,'active');await delay(500);setStep(4,'done');await delay(300);vp.classList.remove('show');cancelQR();showToast(`Gagal: ${result?result.message:'Tidak dapat analisis'}`,'error');switchSection('history');}sp.style.display='none';}
+
+async function verifyWithGemini(b64,mime,expected){const url=`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`Verifikasi bukti transfer "GALAXY STURE". Valid? Status BERHASIL? Nominal? Diharapkan: Rp ${expected.toLocaleString('id-ID')}. Jawab HANYA JSON: {"success":true/false,"amount":0,"message":"penjelasan"}`},{inlineData:{mimeType:mime||'image/jpeg',data:b64}}]}],generationConfig:{temperature:.1,topP:.1,maxOutputTokens:256}})});if(!res.ok)throw new Error();const data=await res.json();const text=data?.candidates?.[0]?.content?.parts?.[0]?.text;if(!text)throw new Error();const jm=text.trim().match(/\{[\s\S]*\}/);if(jm){try{const p=JSON.parse(jm[0]);return{success:!!p.success,amount:parseInt(p.amount)||0,message:p.message||'OK'};}catch(e){}}return{success:text.includes('"success":true'),amount:0,message:'Format error'};}
+function setStep(n,s){const el=document.getElementById('vs'+n);if(!el)return;el.className=s;const i=el.querySelector('i');if(s==='active')i.className='fas fa-spinner fa-spin';else if(s==='done')i.className='fas fa-check-circle';else i.className='fas fa-circle';}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+function cancelUpload(){state.proofFile=null;state.proofBase64=null;document.getElementById('uploadPreview').classList.remove('show');document.getElementById('sendProofBtn').disabled=true;document.getElementById('proofInput').value='';document.getElementById('uploadSection').classList.remove('show');}
+
+function openProductModal(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;state.selectedProduct=p;state.selectedPriceIndex=0;document.getElementById('modalImg').src=p.img;document.getElementById('modalTitle').textContent=p.name;document.getElementById('modalDesc').textContent=p.desc;document.getElementById('modalFeatureList').innerHTML=p.features.map(f=>`<li><i class="fas fa-check-circle"></i> ${f}</li>`).join('');document.getElementById('modalPriceScroll').innerHTML=p.prices.map((pr,i)=>`<div class="price-card ${pr.popular?'popular':''} ${i===0?'selected':''}" onclick="selectPriceCard(${i})"><div class="price-label">${pr.label}</div><div class="price-value">${formatRupiah(pr.amount)}</div><div class="price-unit">sekali bayar</div></div>`).join('');updateModalPrice();document.getElementById('modalBalance').textContent=formatRupiah(state.balance);const rb=document.getElementById('rentBtn');if(!p.available){rb.disabled=true;rb.innerHTML='<i class="fas fa-ban"></i> Produk Habis';}else{rb.disabled=false;rb.innerHTML='<i class="fas fa-shopping-cart"></i> Sewa Sekarang';}document.getElementById('productModal').classList.add('show');document.body.style.overflow='hidden';}
+function selectPriceCard(i){state.selectedPriceIndex=i;document.querySelectorAll('#modalPriceScroll .price-card').forEach((c,j)=>c.classList.toggle('selected',j===i));updateModalPrice();}
+function updateModalPrice(){if(!state.selectedProduct)return;const pr=state.selectedProduct.prices[state.selectedPriceIndex];if(!pr)return;document.getElementById('modalPrice').textContent=formatRupiah(pr.amount);document.getElementById('modalPriceNote').textContent=pr.label;const rb=document.getElementById('rentBtn');if(state.selectedProduct.available){if(state.balance<pr.amount){rb.innerHTML=`<i class="fas fa-wallet"></i> Saldo Kurang (${formatRupiah(pr.amount)})`;rb.disabled=true;}else{rb.innerHTML='<i class="fas fa-shopping-cart"></i> Sewa Sekarang';rb.disabled=false;}}}
+function closeModal(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('productModal').classList.remove('show');document.body.style.overflow='';}
+function rentProduct(){if(!state.selectedProduct||!state.selectedProduct.available)return;const pr=state.selectedProduct.prices[state.selectedPriceIndex];if(!pr)return;if(state.balance<pr.amount){showToast('Saldo tidak cukup','warning');return;}state.balance-=pr.amount;state.transactions.unshift({id:state.nextTxId++,type:'rental',amount:pr.amount,status:'success',date:new Date().toISOString(),title:`Sewa ${state.selectedProduct.name}`,duration:pr.label,productId:state.selectedProduct.id});saveState();updateBalanceDisplay();renderHistory();closeModal({target:document.getElementById('productModal'),currentTarget:document.getElementById('productModal')});showPostPurchase(state.selectedProduct,pr.label);}
+
+function renderHistory(){const c=document.getElementById('txList');if(!state.transactions.length){c.innerHTML='<div class="empty-state"><i class="fas fa-receipt"></i><p>Belum ada transaksi</p></div>';return;}c.innerHTML=state.transactions.map(tx=>{const d=new Date(tx.date),ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),ts=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});const isT=tx.type==='topup',ic=tx.status==='pending'?'pending':(isT?'income':'expense'),ii=tx.status==='pending'?'fa-clock':(isT?'fa-arrow-down':'fa-arrow-up'),ac=isT?'positive':'negative',ap=isT?'+':'-';let st='',sc='';if(tx.status==='success'){st='Berhasil';sc='success';}else if(tx.status==='pending'){st='Menunggu';sc='pending';}else{st='Gagal';sc='failed';}let ex='';if(tx.duration)ex+=` — ${tx.duration}`;if(tx.method)ex+=` — ${tx.method.toUpperCase()}`;let ai='';if(tx.aiVerified)ai=`<div class="tx-ai-note"><i class="fas fa-microchip"></i> AI verified</div>`;if(tx.devNote)ai+=`<div style="font-size:9px;color:var(--accent-3);margin-top:2px;"><i class="fas fa-shield-halved" style="font-size:7px;"></i> ${tx.devNote}</div>`;return`<div class="tx-item"><div class="tx-icon ${ic}"><i class="fas ${ii}"></i></div><div class="tx-details"><div class="tx-title">${tx.title}</div><div class="tx-date">${ds} ${ts}${ex}</div><span class="tx-status ${sc}">${st}</span>${ai}</div><div class="tx-amount ${ac}">${ap}${formatRupiah(tx.amount)}</div></div>`;}).join('');}
+function renderTutorial(){document.getElementById('tutorialSteps').innerHTML=TUTORIALS.map((t,i)=>`<div class="tutorial-step"><div class="step-num">${i+1}</div><div class="step-content"><div class="step-title">${t.title}</div><div class="step-desc">${t.desc}</div></div></div>`).join('');}
+function formatRupiah(a){return 'Rp '+a.toLocaleString('id-ID');}
+function updateBalanceDisplay(){document.getElementById('balanceDisplay').textContent=formatRupiah(state.balance);const mb=document.getElementById('modalBalance');if(mb)mb.textContent=formatRupiah(state.balance);if(state.selectedProduct)updateModalPrice();}
+function showToast(msg,type='info'){const c=document.getElementById('toastContainer'),t=document.createElement('div');t.className=`toast ${type}`;const icons={success:'fa-circle-check',error:'fa-circle-xmark',warning:'fa-triangle-exclamation',info:'fa-circle-info'};t.innerHTML=`<i class="fas ${icons[type]||icons.info}"></i><span>${msg}</span>`;c.appendChild(t);setTimeout(()=>{t.classList.add('leaving');setTimeout(()=>t.remove(),300);},4000);}
+
+function openMenu(){document.getElementById('menuOverlay').classList.add('show');}
+function closeMenu(){document.getElementById('menuOverlay').classList.remove('show');}
+function openDevLogin(){if(state.role!=='dev'&&state.role!=='topup'){showToast('Akun Anda tidak memiliki akses Admin/Staff','error');return;}document.getElementById('devLoginOverlay').classList.add('show');document.body.style.overflow='hidden';}
+function closeDevLogin(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('devLoginOverlay').classList.remove('show');document.body.style.overflow='';}
+function devLogin(){const pass=document.getElementById('devPassInput').value;if(pass===currentUser.pass){state.isDev=true;closeDevLogin();openDevPanel();showToast('Login Panel berhasil!','success');}else{document.getElementById('loginError').classList.add('show');document.getElementById('devPassInput').value='';}}
+
+function openDevPanel(){document.getElementById('devPanel').classList.add('show');document.body.style.overflow='hidden';const isDev=state.role==='dev';document.getElementById('devPanelTitle').textContent=isDev?'DEV':'STAFF';document.getElementById('devPanelBadge').textContent=isDev?'ADMIN':'TOPUP';
+document.querySelectorAll('#devPanelTabsContainer .dev-tab').forEach(t=>{const dtab=t.dataset.dtab;if(!isDev){t.style.display=(dtab==='transactions'||dtab==='addsaldo'||dtab==='overview')?'':'none';}else{t.style.display='';}});if(!isDev)switchDevTab('transactions');else renderDevOverview();renderDevAccounts();renderDevProducts();renderDevComplaints();renderDevTransactions();renderDevBroadcasts();document.getElementById('devCurrentBalance').textContent=formatRupiah(state.balance);}
+function closeDevPanel(){document.getElementById('devPanel').classList.remove('show');document.body.style.overflow='';}
+function switchDevTab(tab){document.querySelectorAll('.dev-tab').forEach(t=>t.classList.toggle('active',t.dataset.dtab===tab));document.querySelectorAll('.dev-section').forEach(s=>s.classList.remove('active'));const el=document.getElementById('dsec-'+tab);if(el)el.classList.add('active');}
+
+function renderDevOverview(){const totalTx=state.transactions.length;const totalTopup=state.transactions.filter(t=>t.type==='topup'&&t.status==='success').reduce((s,t)=>s+t.amount,0);const totalRent=state.transactions.filter(t=>t.type==='rental'&&t.status==='success').reduce((s,t)=>s+t.amount,0);const failedTx=state.transactions.filter(t=>t.status==='failed').length;const pendingTx=state.transactions.filter(t=>t.status==='pending').length;const openComp=loadComplaints().filter(c=>c.status==='open').length;document.getElementById('devStats').innerHTML=`<div class="dev-stat"><div class="stat-label">Saldo User</div><div class="stat-value">${formatRupiah(state.balance)}</div></div><div class="dev-stat"><div class="stat-label">Total Transaksi</div><div class="stat-value">${totalTx}</div></div><div class="dev-stat"><div class="stat-label">Top Up Masuk</div><div class="stat-value" style="color:var(--success);">${formatRupiah(totalTopup)}</div></div><div class="dev-stat"><div class="stat-label">Sewa Keluar</div><div class="stat-value" style="color:var(--danger);">${formatRupiah(totalRent)}</div></div><div class="dev-stat"><div class="stat-label">Trx Gagal</div><div class="stat-value" style="color:${failedTx?'var(--danger)':'var(--text-muted)'};">${failedTx}</div></div><div class="dev-stat"><div class="stat-label">Trx Pending</div><div class="stat-value" style="color:${pendingTx?'var(--warning)':'var(--text-muted)'};">${pendingTx}</div></div><div class="dev-stat"><div class="stat-label">Komplain Buka</div><div class="stat-value" style="color:${openComp?'var(--warning)':'var(--text-muted)'};">${openComp}</div></div><div class="dev-stat"><div class="stat-label">Total Akun</div><div class="stat-value">${loadUsers().length}</div></div>`;document.getElementById('devCurrentBalance').textContent=formatRupiah(state.balance);}
+
+function renderDevAccounts(){const users=loadUsers();const el=document.getElementById('devAccountsList');el.innerHTML=users.map(u=>{let roleBadge='';let isProtected=u.user==='gax4u';if(u.role==='dev')roleBadge='<span class="dev-badge" style="background:var(--danger);color:#fff;">DEV</span>';else if(u.role==='topup')roleBadge='<span class="dev-badge" style="background:var(--accent-3);color:#000;">TOP UP</span>';else if(u.role==='reseller')roleBadge='<span class="dev-badge" style="background:var(--success);color:#000;">RESS</span>';else roleBadge='<span class="dev-badge" style="background:var(--text-muted);color:#000;">USER</span>';return`<div class="complaint-item" style="display:flex;align-items:center;justify-content:space-between;"><div><strong>${escHtml(u.user)}</strong> ${roleBadge}</div>${isProtected?'<span style="font-size:10px;color:var(--text-muted);">Main Dev</span>':`<button class="btn btn-danger btn-xs" onclick="devDeleteAccount('${u.user}')"><i class="fas fa-trash"></i> Hapus</button>`}</div>`;}).join('');}
+function devAddAccount(){const user=document.getElementById('devAccUser').value.trim();const pass=document.getElementById('devAccPass').value;const role=document.getElementById('devAccRole').value;if(!user||!pass){showToast('Isi username & password','warning');return;}const users=loadUsers();if(users.find(u=>u.user===user)){showToast('Username sudah dipakai','error');return;}users.push({user,pass,role});saveUsers(users);renderDevAccounts();renderDevOverview();document.getElementById('devAccUser').value='';document.getElementById('devAccPass').value='';showToast(`Akun ${user} (${role}) berhasil ditambahkan!`,'success');}
+function devDeleteAccount(username){if(username==='gax4u')return;let users=loadUsers();users=users.filter(u=>u.user!==username);saveUsers(users);renderDevAccounts();renderDevOverview();showToast(`Akun ${username} dihapus`,'info');}
+
+function renderDevProducts(){document.getElementById('devProductsList').innerHTML=PRODUCTS.map(p=>`<div class="complaint-item" style="display:flex;align-items:center;justify-content:space-between;"><div><strong>${p.name}</strong><br><span style="font-size:10px;color:var(--text-muted);">Status: ${p.available?'Tersedia':'Habis'}</span></div><button class="btn ${p.available?'btn-danger':'btn-success'} btn-xs" onclick="toggleProductAvail(${p.id})">${p.available?'Set Habis':'Set Tersedia'}</button></div>`).join('');}
+function toggleProductAvail(id){const p=PRODUCTS.find(x=>x.id===id);if(p){p.available=!p.available;saveState();renderDevProducts();renderProducts();showToast(`${p.name} diubah menjadi ${p.available?'Tersedia':'Habis'}`,'info');}}
+
+function loadComplaints(){try{return JSON.parse(localStorage.getItem('galaxy_complaints')||'[]');}catch(e){return[];}}
+function saveComplaints(c){try{localStorage.setItem('galaxy_complaints',JSON.stringify(c));}catch(e){}}
+function renderDevComplaints(){const comps=loadComplaints();const el=document.getElementById('devComplaints');if(!comps.length){el.innerHTML='<div class="empty-state" style="padding:20px;"><i class="fas fa-comment-dots"></i><p>Tidak ada komplain</p></div>';return;}el.innerHTML=comps.slice().reverse().map(c=>{const d=new Date(c.date),ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),ts=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});return`<div class="complaint-item"><div class="comp-meta"><strong>${escHtml(c.name)}</strong> — ${ds} ${ts} <span class="comp-status ${c.status}">${c.status==='open'?'Belum ditanggapi':'Ditanggapi'}</span></div><div class="comp-msg">${escHtml(c.message)}</div>${c.status==='open'?`<div class="comp-actions"><button class="btn btn-success btn-xs" onclick="resolveComplaint(${c.id})"><i class="fas fa-check"></i> Tandai Ditanggapi</button><button class="btn btn-danger btn-xs" onclick="deleteComplaint(${c.id})"><i class="fas fa-trash"></i> Hapus</button></div>`:''}</div>`;}).join('');}
+function resolveComplaint(id){const comps=loadComplaints();const c=comps.find(x=>x.id===id);if(c){c.status='resolved';saveComplaints(comps);renderDevComplaints();renderDevOverview();showToast('Komplain ditandai ditanggapi','success');}}
+function deleteComplaint(id){let comps=loadComplaints();comps=comps.filter(x=>x.id!==id);saveComplaints(comps);renderDevComplaints();renderDevOverview();showToast('Komplain dihapus','info');}
+
+function renderDevTransactions(){const el=document.getElementById('devTransactions');if(!state.transactions.length){el.innerHTML='<div class="empty-state" style="padding:20px;"><i class="fas fa-receipt"></i><p>Tidak ada transaksi</p></div>';return;}el.innerHTML=state.transactions.map(tx=>{const d=new Date(tx.date),ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),ts=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});let st='',sc='';if(tx.status==='success'){st='Berhasil';sc='success';}else if(tx.status==='pending'){st='Menunggu';sc='pending';}else{st='Gagal';sc='failed';}let actions='';if(tx.status==='failed'&&tx.type==='topup'){actions=`<div class="dev-tx-actions"><button class="btn btn-success btn-xs" onclick="devApproveTx(${tx.id})"><i class="fas fa-check"></i> Approve & Tambah Saldo</button></div>`;}if(tx.status==='pending'&&tx.type==='topup'){actions=`<div class="dev-tx-actions"><button class="btn btn-success btn-xs" onclick="devApproveTx(${tx.id})"><i class="fas fa-check"></i> Approve Manual</button><button class="btn btn-danger btn-xs" onclick="devRejectTx(${tx.id})"><i class="fas fa-times"></i> Tolak</button></div>`;}let ex='';if(tx.duration)ex+=` — ${tx.duration}`;if(tx.method)ex+=` — ${tx.method.toUpperCase()}`;if(tx.devNote)ex+=` [${tx.devNote}]`;return`<div class="tx-item"><div class="tx-icon ${tx.status==='pending'?'pending':(tx.type==='topup'?'income':'expense')}"><i class="fas ${tx.status==='pending'?'fa-clock':(tx.type==='topup'?'fa-arrow-down':'fa-arrow-up')}"></i></div><div class="tx-details"><div class="tx-title">${tx.title}</div><div class="tx-date">${ds} ${ts}${ex}</div><span class="tx-status ${sc}">${st}</span>${actions}</div><div class="tx-amount ${tx.type==='topup'?'positive':'negative'}">${tx.type==='topup'?'+':'-'}${formatRupiah(tx.amount)}</div></div>`;}).join('');}
+function devApproveTx(id){const tx=state.transactions.find(t=>t.id===id);if(!tx||tx.status==='success')return;tx.status='success';tx.aiVerified=true;tx.devNote='Approved by Staff';if(tx.type==='topup'){state.balance+=tx.amount;updateBalanceDisplay();}saveState();renderDevTransactions();renderDevOverview();renderHistory();document.getElementById('devCurrentBalance').textContent=formatRupiah(state.balance);showToast(`Trx #${id} di-approve. Saldo +${formatRupiah(tx.amount)}`,'success');}
+function devRejectTx(id){const tx=state.transactions.find(t=>t.id===id);if(!tx||tx.status==='success')return;tx.status='failed';tx.devNote='Rejected by Staff';saveState();renderDevTransactions();renderDevOverview();renderHistory();showToast(`Trx #${id} ditolak`,'warning');}
+
+function devAddSaldo(){const amount=parseInt(document.getElementById('devAddAmount').value);const note=document.getElementById('devAddNote').value.trim();if(!amount||amount<1){showToast('Masukkan nominal valid','warning');return;}state.balance+=amount;state.transactions.unshift({id:state.nextTxId++,type:'topup',amount:amount,status:'success',date:new Date().toISOString(),title:`Add Saldo (Manual)${note?' — '+note:''}`,method:'staff',aiVerified:false,devNote:'Manual add by Staff'});saveState();updateBalanceDisplay();renderHistory();document.getElementById('devAddAmount').value='';document.getElementById('devAddNote').value='';renderDevOverview();renderDevTransactions();document.getElementById('devCurrentBalance').textContent=formatRupiah(state.balance);showToast(`Saldo +${formatRupiah(amount)} berhasil ditambahkan`,'success');}
+
+function loadBroadcasts(){try{return JSON.parse(localStorage.getItem('galaxy_broadcasts')||'[]');}catch(e){return[];}}
+function saveBroadcasts(b){try{localStorage.setItem('galaxy_broadcasts',JSON.stringify(b));}catch(e){}}
+function getReadBroadcasts(){try{return JSON.parse(localStorage.getItem('galaxy_bc_read')||'[]');}catch(e){return[];}}
+function saveReadBroadcasts(r){try{localStorage.setItem('galaxy_bc_read',JSON.stringify(r));}catch(e){}}
+function renderDevBroadcasts(){const bcs=loadBroadcasts();const el=document.getElementById('devBroadcastList');if(!bcs.length){el.innerHTML='<div style="font-size:11px;color:var(--text-muted);padding:12px;text-align:center;">Belum ada broadcast</div>';return;}el.innerHTML=bcs.slice().reverse().map(b=>{const d=new Date(b.date),ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),ts=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});return`<div class="complaint-item"><div class="comp-meta">${ds} ${ts}</div><div class="comp-msg">${escHtml(b.message)}</div><div class="comp-actions" style="margin-top:6px;"><button class="btn btn-danger btn-xs" onclick="deleteBroadcast(${b.id})"><i class="fas fa-trash"></i> Hapus</button></div></div>`;}).join('');}
+function devSendBroadcast(){const msg=document.getElementById('devBroadcastMsg').value.trim();if(!msg){showToast('Tulis pesan broadcast','warning');return;}const bcs=loadBroadcasts();bcs.push({id:Date.now(),message:msg,date:new Date().toISOString()});saveBroadcasts(bcs);document.getElementById('devBroadcastMsg').value='';renderDevBroadcasts();renderDevOverview();checkUnreadBroadcasts();showToast('Broadcast berhasil dikirim!','success');}
+function deleteBroadcast(id){let bcs=loadBroadcasts();bcs=bcs.filter(x=>x.id!==id);saveBroadcasts(bcs);renderDevBroadcasts();renderDevOverview();checkUnreadBroadcasts();showToast('Broadcast dihapus','info');}
+function checkUnreadBroadcasts(){const bcs=loadBroadcasts();const read=getReadBroadcasts();const unread=bcs.filter(b=>!read.includes(b.id));const badge=document.getElementById('notifBadge');if(unread.length>0){badge.textContent=unread.length;badge.classList.add('show');if(unread.length>bcs.length-1){const latest=unread[unread.length-1];document.getElementById('broadcastMsg').textContent=latest.message;document.getElementById('broadcastPopup').classList.add('show');}}else{badge.classList.remove('show');}}
+function dismissBroadcast(){document.getElementById('broadcastPopup').classList.remove('show');const bcs=loadBroadcasts();const read=getReadBroadcasts();bcs.forEach(b=>{if(!read.includes(b.id))read.push(b.id);});saveReadBroadcasts(read);checkUnreadBroadcasts();}
+function showNotif(){const bcs=loadBroadcasts();const read=getReadBroadcasts();const unread=bcs.filter(b=>!read.includes(b.id));if(unread.length>0){document.getElementById('broadcastMsg').textContent=unread[0].message;document.getElementById('broadcastPopup').classList.add('show');}else{showToast('Tidak ada notifikasi baru','info');}}
+
+function openComplaintForm(){document.getElementById('complaintOverlay').classList.add('show');document.body.style.overflow='hidden';renderMyComplaints();}
+function closeComplaintForm(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('complaintOverlay').classList.remove('show');document.body.style.overflow='';}
+function submitComplaint(){const name=document.getElementById('compName').value.trim();const msg=document.getElementById('compMsg').value.trim();if(!name||!msg){showToast('Isi semua kolom','warning');return;}const comps=loadComplaints();comps.push({id:Date.now(),name,message:msg,status:'open',date:new Date().toISOString()});saveComplaints(comps);document.getElementById('compName').value='';document.getElementById('compMsg').value='';renderMyComplaints();showToast('Komplain berhasil dikirim','success');}
+function renderMyComplaints(){const comps=loadComplaints();const el=document.getElementById('myComplaints');if(!comps.length){el.innerHTML='<div style="font-size:11px;color:var(--text-muted);">Belum ada komplain</div>';return;}el.innerHTML=comps.slice().reverse().slice(0,5).map(c=>`<div class="complaint-item"><div class="comp-meta">${new Date(c.date).toLocaleString('id-ID')} <span class="comp-status ${c.status}">${c.status==='open'?'Belum ditanggapi':'Ditanggapi'}</span></div><div class="comp-msg">${escHtml(c.message)}</div></div>`).join('');}
+function escHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeDevLogin();closeDevPanel();closeComplaintForm();closeModal({target:document.getElementById('productModal'),currentTarget:document.getElementById('productModal')});closePostPurchaseForce();}});
+</script>
+</body>
+</html>
